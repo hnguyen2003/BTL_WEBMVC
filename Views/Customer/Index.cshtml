@@ -1,0 +1,312 @@
+@model IEnumerable<QuanLiCafeSaaS.Models.Customer>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Danh sách khách hàng";
+    ViewData["SidebarTitle"] = "Quản lí khách hàng";
+}
+
+<style>
+    .search-container {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid #dee2e6;
+    }
+
+    .search-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #495057;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 15px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+
+    .search-field {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .search-field label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 5px;
+        color: #495057;
+        font-size: 14px;
+    }
+
+    .search-field input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .search-field input:focus {
+        outline: none;
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    .search-field small {
+        display: block;
+        margin-top: 3px;
+        color: #6c757d;
+        font-size: 12px;
+    }
+
+    .search-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-search {
+        background-color: #0d6efd;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background-color 0.2s;
+    }
+
+    .btn-search:hover {
+        background-color: #0b5ed7;
+    }
+
+    .btn-reset {
+        background-color: #6c757d;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: background-color 0.2s;
+    }
+
+    .btn-reset:hover {
+        background-color: #5c636a;
+    }
+
+    .validation-errors {
+        background-color: #f8d7da;
+        border: 1px solid #f5c2c7;
+        color: #842029;
+        padding: 12px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+    }
+
+    .validation-errors ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
+    .validation-errors li {
+        margin: 5px 0;
+    }
+
+    .search-result-message {
+        background-color: #d1ecf1;
+        border: 1px solid #bee5eb;
+        color: #0c5460;
+        padding: 12px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+    }
+
+    @@media (max-width: 768px) {
+        .search-form {
+            flex-direction: column;
+        }
+
+        .search-field {
+            width: 100%;
+        }
+
+        .search-actions {
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .btn-search,
+        .btn-reset {
+            width: 100%;
+        }
+    }
+</style>
+
+<h2 class="mb-3">Danh sách khách hàng</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["SearchMessage"] != null)
+{
+    <div class="search-result-message">
+        <i class="bi bi-info-circle"></i> @TempData["SearchMessage"]
+    </div>
+}
+
+@if (ViewBag.ValidationErrors != null)
+{
+    <div class="validation-errors">
+        <strong><i class="bi bi-exclamation-triangle"></i> Lỗi tìm kiếm:</strong>
+        <ul>
+            @foreach (var error in ViewBag.ValidationErrors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+
+<div class="search-container">
+    <div class="search-title">
+        <i class="bi bi-search"></i> Tìm kiếm khách hàng
+    </div>
+    <form asp-action="Search" method="get" class="search-form">
+        <div class="search-field">
+            <label for="p1">Số điện thoại (p1)</label>
+            <input type="text" 
+                   id="p1" 
+                   name="p1" 
+                   value="@ViewBag.P1" 
+                   placeholder="Nhập số điện thoại"
+                   maxlength="15" />
+            <small>Tìm kiếm theo số điện thoại khách hàng</small>
+        </div>
+
+        <div class="search-field">
+            <label for="p2">Họ tên (p2) <span style="color: red;">*</span></label>
+            <input type="text" 
+                   id="p2" 
+                   name="p2" 
+                   value="@ViewBag.P2" 
+                   placeholder="Nhập họ tên"
+                   maxlength="100" />
+            <small>Ít nhất 3 ký tự, không chứa chữ số</small>
+        </div>
+
+        <div class="search-actions">
+            <button type="submit" class="btn-search">
+                <i class="bi bi-search"></i> Tìm kiếm
+            </button>
+            <a asp-action="Index" class="btn-reset">
+                <i class="bi bi-arrow-clockwise"></i> Đặt lại
+            </a>
+        </div>
+    </form>
+</div>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Thêm khách hàng
+    </a>
+</p>
+
+<table class="table table-striped table-bordered align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Mã KH</th>
+            <th>Họ tên</th>
+            <th>Điện thoại</th>
+            <th>Email</th>
+            <th>Điểm tích lũy</th>
+            <th class="text-center" style="width:180px;">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.CustomerID</td>
+                <td>@c.FullName</td>
+                <td>@c.Phone</td>
+                <td>@c.Email</td>
+                <td>@c.Points</td>
+                <td class="text-center">
+                    <a asp-action="Details" asp-route-id="@c.CustomerID" class="btn btn-sm btn-info text-white">Xem</a>
+                    <a asp-action="Edit" asp-route-id="@c.CustomerID" class="btn btn-sm btn-warning">Sửa</a>
+                    <a asp-action="Delete" asp-route-id="@c.CustomerID" class="btn btn-sm btn-danger">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-secondary">
+        <i class="bi bi-inbox"></i> Chưa có khách hàng nào trong hệ thống hoặc không tìm thấy kết quả phù hợp.
+    </div>
+}
+
+@section Scripts {
+    <script>
+        setTimeout(function () {
+            var alert = document.querySelector('.alert-success');
+            if (alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 3000);
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const p2Input = document.getElementById('p2');
+            const p2Value = p2Input.value.trim();
+
+            if (p2Value) {
+                if (p2Value.length < 3) {
+                    e.preventDefault();
+                    alert('Họ tên phải có ít nhất 3 ký tự!');
+                    p2Input.focus();
+                    return false;
+                }
+
+                if (/\d/.test(p2Value)) {
+                    e.preventDefault();
+                    alert('Họ tên không được chứa chữ số!');
+                    p2Input.focus();
+                    return false;
+                }
+            }
+        });
+
+        document.getElementById('p2').addEventListener('input', function() {
+            const value = this.value.trim();
+            const errors = [];
+
+            if (value) {
+                if (value.length < 3) {
+                    errors.push('Cần ít nhất 3 ký tự');
+                }
+                if (/\d/.test(value)) {
+                    errors.push('Không được chứa số');
+                }
+            }
+
+            if (errors.length > 0 && value.length > 0) {
+                this.style.borderColor = '#dc3545';
+            } else if (value.length >= 3) {
+                this.style.borderColor = '#198754';
+            } else {
+                this.style.borderColor = '#ced4da';
+            }
+        });
+    </script>
+}

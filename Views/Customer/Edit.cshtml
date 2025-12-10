@@ -1,0 +1,43 @@
+@model QuanLiCafeSaaS.Models.Customer
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Chỉnh sửa khách hàng";
+    ViewData["SidebarTitle"] = "Quản lí khách hàng";
+}
+
+<h2 class="mb-3">Chỉnh sửa thông tin khách hàng</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="CustomerID" />
+
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Points" class="form-label"></label>
+        <input asp-for="Points" class="form-control" type="number" min="0" />
+        <span asp-validation-for="Points" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-warning">Cập nhật</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

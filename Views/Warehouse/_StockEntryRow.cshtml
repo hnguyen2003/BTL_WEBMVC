@@ -1,0 +1,35 @@
+@model QuanLiCafeSaaS.Models.StockEntryDetail
+
+<div class="row g-2 mt-2 product-row">
+    <div class="col-md-5">
+        <select name="StockEntryDetails[@ViewBag.Index].ProductID" class="form-control">
+            <option value="">-- Chọn mặt hàng --</option>
+            @if (ViewBag.Products != null)
+            {
+                foreach (var product in (IEnumerable<QuanLiCafeSaaS.Models.Product>)ViewBag.Products)
+                {
+                    <option value="@product.ProductID">@product.Name</option>
+                }
+            }
+            else
+            {
+                <option disabled>⚠ Không có dữ liệu sản phẩm</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <input type="number" name="StockEntryDetails[@ViewBag.Index].Quantity" class="form-control" placeholder="Số lượng" />
+    </div>
+    <div class="col-md-3">
+        <input type="number" name="StockEntryDetails[@ViewBag.Index].CostPrice" class="form-control" placeholder="Giá mua mỗi đơn vị" />
+    </div>
+    <div class="col-md-1 d-flex align-items-center">
+        <button type="button" class="btn btn-danger btn-sm remove-row">X</button>
+    </div>
+</div>
+
+<script>
+    $(".remove-row").click(function() {
+        $(this).closest(".product-row").remove();
+    });
+</script>

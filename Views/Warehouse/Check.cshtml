@@ -1,0 +1,84 @@
+@model IEnumerable<QuanLiCafeSaaS.Controllers.ProductStockViewModel>
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Kiểm tra kho nguyên liệu";
+    ViewData["SidebarTitle"] = "Quản lí kho";
+}
+@{
+    var userType = Context.Session.GetString("UserType") ?? "";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Kiểm tra kho </h3>
+        @if (userType == "User")
+        {
+        <a href="/Warehouse/Import" class="btn btn-success"> + Nhập hàng </a>
+        }
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <div class="card text-center bg-danger text-white">
+                <div class="card-body">
+                    <h5>Hàng đã hết</h5>
+                    <h3>@Model.Count(p => p.Status == "Hết hàng")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-warning text-dark">
+                <div class="card-body">
+                    <h5>Sắp hết hàng</h5>
+                    <h3>@Model.Count(p => p.Status == "Sắp hết")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h5>Đủ dùng</h5>
+                    <h3>@Model.Count(p => p.Status == "Đủ dùng")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-secondary text-white">
+                <div class="card-body">
+                    <h5>Tổng số mặt hàng</h5>
+                    <h3>@Model.Count()</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            var badgeClass = item.Status == "Hết hàng" ? "bg-danger"
+                             : item.Status == "Sắp hết" ? "bg-warning"
+                             : "bg-success";
+            <div class="col-md-3 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <img src="@item.ImageURL" class="card-img-top" alt="@item.Name" style="height:150px;object-fit:cover;" />
+                    <div class="card-body">
+                        <h5>@item.Name</h5>
+                        <span class="badge @badgeClass">@item.Status</span>
+                        <p class="mt-2 mb-0">Tồn kho: <strong>@item.CurrentStock</strong></p>
+                        <small>Danh mục: @item.CategoryName</small>
+                    </div>
+                    <div class="card-footer text-center">
+                        @if (userType == "User")
+                        {
+                        <a href="/Warehouse/Import/@item.ProductID" class="btn btn-outline-success btn-sm">+ Nhập</a>
+                        }
+                        @if (userType == "Admin")
+                        {
+                        <a href="/Product/Edit/@item.ProductID" class="btn btn-outline-primary btn-sm">Sửa</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

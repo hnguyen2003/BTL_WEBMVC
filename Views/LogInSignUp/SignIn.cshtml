@@ -1,0 +1,70 @@
+@model QuanLiCafeSaaS.Models.Admin
+
+@{
+    ViewData["Title"] = "Đăng nhập quản trị";
+}
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alert('@TempData["Success"]');
+    </script>
+}
+
+@if (ViewBag.Mess != null)
+{
+    <script>
+        alert('@Html.Raw(ViewBag.Mess)');
+    </script>
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center py-3 rounded-top-4">
+                    <h4 class="mb-0">
+                        <i class="bi bi-box-arrow-in-right me-2"></i> Đăng nhập
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- form đăng nhập -->
+                    <form asp-action="SignIn" asp-controller="LogInSignUp" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                        <!-- Tên đăng nhập -->
+                        <div class="mb-3">
+                            <label asp-for="Adminname" class="form-label fw-semibold">Tên đăng nhập</label>
+                            <input asp-for="Adminname" value="@ViewBag.Adminname" class="form-control" placeholder="Nhập tên đăng nhập..." />
+                            <span asp-validation-for="Adminname" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Mật khẩu -->
+                        <div class="mb-3">
+                            <label asp-for="PasswordHash" class="form-label fw-semibold">Mật khẩu</label>
+                            <input asp-for="PasswordHash" value="@ViewBag.PasswordHash" type="password" class="form-control" placeholder="Nhập mật khẩu..." />
+                            <span asp-validation-for="PasswordHash" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Nút hành động -->
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a asp-action="SignUp" asp-controller="LogInSignUp" class="text-decoration-none">
+                                Chưa có tài khoản? Đăng ký
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

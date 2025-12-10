@@ -1,0 +1,30 @@
+@model QuanLiCafeSaaS.Models.Customer
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Chi tiết khách hàng";
+    ViewData["SidebarTitle"] = "Quản lí khách hàng";
+}
+
+<h2 class="mb-3">Chi tiết khách hàng</h2>
+
+<div class="card shadow-sm p-3">
+    <dl class="row">
+        <dt class="col-sm-3">Mã khách hàng</dt>
+        <dd class="col-sm-9">@Model.CustomerID</dd>
+
+        <dt class="col-sm-3">Họ tên</dt>
+        <dd class="col-sm-9">@Model.FullName</dd>
+
+        <dt class="col-sm-3">Số điện thoại</dt>
+        <dd class="col-sm-9">@Model.Phone</dd>
+
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">Điểm tích lũy</dt>
+        <dd class="col-sm-9">@Model.Points</dd>
+    </dl>
+
+    <a asp-action="Edit" asp-route-id="@Model.CustomerID" class="btn btn-warning">Sửa</a>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</div>

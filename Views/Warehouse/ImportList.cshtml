@@ -1,0 +1,73 @@
+@model IEnumerable<QuanLiCafeSaaS.Models.StockEntry>
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Danh sách phiếu nhập";
+    ViewData["SidebarTitle"] = "Quản lí kho";
+}
+@{
+    var userType = Context.Session.GetString("UserType") ?? "";
+}
+
+<div class="container mt-4">
+    <h3 class="mb-4">Danh sách phiếu nhập</h3>
+
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-dark text-center">
+            <tr>
+                <th>Mã phiếu</th>
+                <th>Nhà cung cấp</th>
+                <th>Ngày nhập</th>
+                <th>Ghi chú</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var entry in Model)
+            {
+                <tr>
+                    <td class="text-center">@entry.StockEntryID</td>
+                    <td>@entry.Supplier?.Name</td>
+                    <td class="text-center">@entry.EntryDate.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@entry.Notes</td>
+                    <td class="text-center">
+                        @if (entry.IsApproved)
+                        {
+                            <span class="badge bg-success">Đã phê duyệt</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">Chưa duyệt</span>
+                        }
+                    </td>
+                    @if (userType == "Admin")
+                    {
+                    <td class="text-center">
+                        @if (!entry.IsApproved)
+                        {
+                            <form asp-action="Approve" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@entry.StockEntryID" />
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="bi bi-check-circle"></i> Phê duyệt
+                                </button>
+                            </form>
+
+                            <form asp-action="Reject" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@entry.StockEntryID" />
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-x-circle"></i> Từ chối
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

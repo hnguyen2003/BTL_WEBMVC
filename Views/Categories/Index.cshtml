@@ -1,0 +1,35 @@
+@model IEnumerable<QuanLiCafeSaaS.Models.Category>
+
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Danh Sách Loại Mặt Hàng";
+    ViewData["SidebarTitle"] = "Quản lí mặt hàng";
+}
+<div style="display: flex; align-items: center; justify-content: space-between;">
+    <a asp-action="Create" class="btn btn-success px-4 m-2">
+        Thêm loại sản phẩm
+    </a>
+</div>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.CategoryID)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CategoryName)
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr onclick="window.location='@Url.Action("Edit", new { id = item.CategoryID })'" style="cursor:pointer;">
+                <td>@item.CategoryID</td>
+                <td>@item.CategoryName</td>
+            </tr>
+        }
+
+    </tbody>
+</table>

@@ -1,0 +1,129 @@
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #f3f4f6;
+}
+
+.sidebar {
+    width: 260px;
+    background-color: #43a047;
+    color: #fff;
+    height: 100vh;
+    transition: width 0.3s;
+    overflow-y: auto;
+}
+
+.sidebar.collapsed {
+    width: 70px;
+}
+
+.sidebar-header {
+    background: #388e3c;
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+.sidebar-user i {
+    font-size: 30px;
+}
+
+.sidebar-user .user-info {
+    display: block;
+}
+
+/* Ẩn các text elements */
+.sidebar.collapsed .user-info,
+.sidebar.collapsed h5,
+.sidebar.collapsed small {
+    display: none;
+}
+
+/* Ẩn text trong thẻ <a> nhưng giữ icon */
+.sidebar.collapsed ul li a {
+    font-size: 0; /* Ẩn text */
+    justify-content: center; /* Căn giữa icon */
+}
+
+/* Hiển thị lại icon */
+.sidebar.collapsed ul li a i {
+    font-size: 1.5rem; /* Kích thước icon */
+}
+
+/* Ẩn submenu khi thu nhỏ */
+.sidebar.collapsed .collapse,
+.sidebar.collapsed .collapsing {
+    display: none !important;
+}
+
+/* Căn giữa sidebar-user icon */
+.sidebar.collapsed .sidebar-user {
+    justify-content: center;
+}
+
+.sidebar ul.components {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.sidebar ul li {
+    padding: 10px 15px;
+}
+
+.sidebar ul li a {
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.sidebar ul li a:hover {
+    background-color: rgba(255,255,255,0.2);
+    border-radius: 6px;
+}
+
+.sidebar ul li ul {
+    background-color: #4caf50;
+}
+
+.sidebar.collapsed ul li a span {
+    display: none;
+}
+
+.content {
+    flex-grow: 1;
+    background: #f9f9f9;
+    overflow-y: auto;
+}
+
+/* Menu nổi khi hover */
+.sidebar-popup {
+    position: absolute;
+    top: 0;
+    left: 80px;
+    background: #fff;
+    color: #333;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    padding: 8px 0;
+    min-width: 180px;
+    z-index: 9999;
+    display: none;
+}
+
+.sidebar-popup a {
+    display: block;
+    padding: 6px 16px;
+    color: #333;
+    text-decoration: none;
+}
+
+.sidebar-popup a:hover {
+    background: #f0f0f0;
+}

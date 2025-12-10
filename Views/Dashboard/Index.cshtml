@@ -1,0 +1,162 @@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Báo cáo doanh thu";
+    ViewData["SidebarTitle"] = "Báo cáo doanh thu";
+    var chartJson = (ViewBag.ChartJson as string) ?? "[]";
+}
+
+<h2 class="mb-4">Báo cáo doanh thu</h2>
+
+<!-- Bộ lọc ngày -->
+<form method="get" class="row mb-4 g-3">
+    <div class="col-md-3">
+        <label for="startDate" class="form-label">Từ ngày</label>
+        <input type="date" id="startDate" name="startDate" class="form-control" value="@ViewBag.StartDate" />
+    </div>
+    <div class="col-md-3">
+        <label for="endDate" class="form-label">Đến ngày</label>
+        <input type="date" id="endDate" name="endDate" class="form-control" value="@ViewBag.EndDate" />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">
+            <i class="fa fa-filter"></i> Lọc
+        </button>
+    </div>
+</form>
+
+<!-- Thống kê tổng -->
+<h2 class="mb-4">Báo cáo doanh thu và lợi nhuận</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-bg-primary">
+            <div class="card-body">
+                <h5>Tổng doanh thu</h5>
+                <h3>@ViewBag.TotalRevenue.ToString("N0") ₫</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-warning">
+            <div class="card-body">
+                <h5>Tổng chi phí nhập hàng</h5>
+                <h3>@ViewBag.TotalCost.ToString("N0") ₫</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-bg-success">
+            <div class="card-body">
+                <h5>Lợi nhuận</h5>
+                <h3>@ViewBag.Profit.ToString("N0") ₫</h3>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Biểu đồ -->
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const chartData = @Html.Raw(chartJson);
+
+        if (chartData && chartData.length > 0) {
+            const ctx = document.getElementById("revenueChart");
+            if (ctx) {
+                new Chart(ctx, {
+                    type: "line",
+                    data: {
+                        labels: chartData.map(x => x.Date),
+                        datasets: [
+                            {
+                                label: "Doanh thu (₫)",
+                                data: chartData.map(x => x.Revenue),
+                                borderColor: "rgba(54, 162, 235, 1)",
+                                backgroundColor: "rgba(54, 162, 235, 0.2)",
+                                fill: true,
+                                tension: 0.3,
+                                pointRadius: 4,
+                                pointBackgroundColor: "#fff"
+                            },
+                            {
+                                label: "Chi phí (₫)",
+                                data: chartData.map(x => x.Cost),
+                                borderColor: "rgba(255, 159, 64, 1)",
+                                backgroundColor: "rgba(255, 159, 64, 0.2)",
+                                fill: true,
+                                tension: 0.3,
+                                pointRadius: 4,
+                                pointBackgroundColor: "#fff"
+                            },
+                            {
+                                label: "Lợi nhuận (₫)",
+                                data: chartData.map(x => x.Profit),
+                                borderColor: "rgba(75, 192, 192, 1)",
+                                backgroundColor: "rgba(75, 192, 192, 0.2)",
+                                fill: true,
+                                tension: 0.3,
+                                pointRadius: 4,
+                                pointBackgroundColor: "#fff"
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { 
+                                position: "top",
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 15
+                                }
+                            },
+                            title: { 
+                                display: true, 
+                                text: "Biểu đồ doanh thu, chi phí và lợi nhuận theo ngày",
+                                font: { size: 16 }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        label += context.parsed.y.toLocaleString('vi-VN') + ' ₫';
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { 
+                                    callback: v => v.toLocaleString('vi-VN') + " ₫" 
+                                }
+                            }
+                        },
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    }
+                });
+            } else {
+                console.warn("Canvas #revenueChart không tồn tại trong DOM.");
+            }
+        } else {
+            console.warn("Không có dữ liệu để hiển thị biểu đồ.");
+        }
+    </script>
+}
+

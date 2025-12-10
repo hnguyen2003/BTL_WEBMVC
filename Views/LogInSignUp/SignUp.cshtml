@@ -1,0 +1,113 @@
+@model QuanLiCafeSaaS.Models.Admin
+
+@{
+    ViewData["Title"] = "Đăng ký tài khoản quản trị";
+}
+
+@if (TempData["Error"] != null)
+{
+    <script>
+        alert('@TempData["Error"]');
+    </script>
+}
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        alert('@TempData["Success"]');
+    </script>
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-success text-white text-center py-3 rounded-top-4">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-plus-fill me-2"></i> Đăng ký tài khoản quản trị
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+                    <form asp-action="SignUp" asp-controller="LogInSignUp" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3" role="alert"></div>
+
+                        <!-- Họ tên -->
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label fw-semibold">Họ và tên</label>
+                            <input asp-for="FullName" class="form-control" placeholder="Nhập họ tên..." />
+                            <span asp-validation-for="FullName" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Tên đăng nhập -->
+                        <div class="mb-3">
+                            <label asp-for="Adminname" class="form-label fw-semibold">Tên đăng nhập</label>
+                            <input asp-for="Adminname" class="form-control" placeholder="Nhập tên đăng nhập..." />
+                            <span asp-validation-for="Adminname" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Mật khẩu -->
+                        <div class="mb-3">
+                            <label asp-for="PasswordHash" class="form-label fw-semibold">Mật khẩu</label>
+                            <input asp-for="PasswordHash" type="password" class="form-control" placeholder="Nhập mật khẩu..." />
+                            <span asp-validation-for="PasswordHash" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Xác nhận mật khẩu -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Xác nhận mật khẩu</label>
+                            <input type="password" class="form-control" id="confirmPassword" placeholder="Nhập lại mật khẩu..." required />
+                            <small id="passwordMismatch" class="text-danger small d-none">Mật khẩu không khớp!</small>
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="mb-3">
+                            <label asp-for="Phone" class="form-label fw-semibold">Số điện thoại</label>
+                            <input asp-for="Phone" class="form-control" placeholder="Nhập số điện thoại..." />
+                            <span asp-validation-for="Phone" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Tên doanh nghiệp -->
+                        <div class="mb-3">
+                            <label for="BusinessName" class="form-label fw-semibold">Tên doanh nghiệp / thương hiệu</label>
+                            <input type="text" id="BusinessName" name="BusinessName" class="form-control" placeholder="Nhập tên doanh nghiệp..." required />
+                            <small class="text-muted">Ví dụ: Trung Nguyên, G7, ...</small>
+                        </div>
+
+                        <!-- Nút hành động -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <a asp-action="SignIn" asp-controller="LogInSignUp" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Quay lại đăng nhập
+                            </a>
+                            <button type="submit" class="btn btn-success px-4" id="submitBtn">
+                                <i class="bi bi-person-check"></i> Đăng ký
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        // Kiểm tra mật khẩu khớp trước khi submit
+        document.getElementById("submitBtn").addEventListener("click", function (e) {
+            const pw = document.getElementById("PasswordHash").value;
+            const confirm = document.getElementById("confirmPassword").value;
+            const msg = document.getElementById("passwordMismatch");
+
+            if (pw !== confirm) {
+                e.preventDefault();
+                msg.classList.remove("d-none");
+            } else {
+                msg.classList.add("d-none");
+            }
+        });
+    </script>
+}

@@ -1,0 +1,50 @@
+@{
+    Layout = "_DashboardLayout";
+    ViewData["Title"] = "Nhập hàng";
+    ViewData["SidebarTitle"] = "Quản lí kho";
+}
+
+<div class="container mt-4">
+    <h3>Nhập hàng</h3>
+    <form id="importForm" method="post" asp-controller="Warehouse" asp-action="Import">
+
+        <div class="form-group mt-3">
+            <label>Nhà cung cấp</label>
+            <select name="SupplierID" class="form-select" required>
+                <option value="">-- Chọn nhà cung cấp --</option>
+                @foreach (var s in ViewBag.Suppliers)
+                {
+                    <option value="@s.SupplierID">@s.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group mt-3">
+            <label>Ghi chú</label>
+            <textarea name="Notes" class="form-control"></textarea>
+        </div>
+
+        <hr />
+        <h5>Mặt hàng</h5>
+        <div id="productRows">
+            @Html.Partial("_StockEntryRow", new QuanLiCafeSaaS.Models.StockEntryDetail(), new ViewDataDictionary(ViewData) { { "index", 0 } })
+        </div>
+
+        <button type="button" class="btn btn-outline-success mt-2" id="addRow">+ Thêm mặt hàng</button>
+
+        <hr />
+        <button type="submit" class="btn btn-success">Tạo phiếu nhập</button>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let index = 0;
+        $("#addRow").click(function() {
+            index++;
+            $.get("/Warehouse/LoadProductRow", { index: index }, function(data) {
+                $("#productRows").append(data);
+            });
+        });
+    </script>
+}

@@ -1,0 +1,215 @@
+@using Microsoft.AspNetCore.Http
+@{
+    var userType = Context.Session.GetString("UserType") ?? "";
+    var fullName = Context.Session.GetString("FullName")
+        ?? Context.Session.GetString("AdminName")
+        ?? "Chưa đăng nhập";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - Quản lý Cửa hàng</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+</head>
+<body>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header d-flex align-items-center justify-content-between px-3 py-2">
+                <h5 class="text-white m-0 fw-bold">
+                    @(ViewData["SidebarTitle"] ?? "Quản lý doanh nghiệp")
+                </h5>
+                <button class="btn btn-sm text-white" id="toggleSidebar"><i class="fa fa-bars"></i></button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(userType))
+            {
+                <ul class="list-unstyled components">
+                    <li class="sidebar-user px-3 py-2">
+                        <i class="fa fa-user-circle"></i>
+                        <div class="user-info">
+                            <div class="fw-bold">
+                                @(userType == "Admin" ? "Chủ sở hữu" : "Nhân viên")
+                            </div>
+                            <small>@fullName</small>
+                        </div>
+                    </li>
+
+                    @* ================= ADMIN MENU ================= *@
+                    @if (userType == "Admin")
+                    {
+                        <li>
+                            <a href="#reportSubmenu" data-bs-toggle="collapse">
+                                <i class="fa fa-chart-line text-success"></i> Báo cáo
+                            </a>
+                            <ul class="collapse list-unstyled ps-4" id="reportSubmenu">
+                                <li><a href="/Dashboard/Index">Doanh thu</a></li>
+                            </ul>
+                        </li>
+
+                        <li>
+                            <a href="#productSubmenu" data-bs-toggle="collapse">
+                                <i class="fa fa-basket-shopping text-danger"></i> Mặt hàng
+                            </a>
+                            <ul class="collapse list-unstyled ps-4" id="productSubmenu">
+                                <li><a href="/Product/Index">Danh sách</a></li>
+                                <li><a href="/Product/Create">Thêm mới</a></li>
+                                <li><a href="/Categories/Index">Danh mục</a></li>
+                            </ul>
+                        </li>
+
+                        <li>
+                            <a href="#employeeSubmenu" data-bs-toggle="collapse">
+                                <i class="fa fa-id-card text-teal"></i> Nhân viên
+                            </a>
+                            <ul class="collapse list-unstyled ps-4" id="employeeSubmenu">
+                                <li><a href="/User/Index">Danh sách</a></li>
+                                <li><a href="/User/Create">Thêm nhân viên</a></li>
+                            </ul>
+                        </li>
+                    }
+                    @* =============== KHÁCH HÀNG (CẢ ADMIN VÀ USER) =============== *@
+                        <li>
+                            <a href="#customerSubmenu" data-bs-toggle="collapse">
+                                <i class="fa fa-user text-purple"></i> Khách hàng
+                            </a>
+                            <ul class="collapse list-unstyled ps-4" id="customerSubmenu">
+                                <li><a href="/Customer/Index">Danh sách</a></li>
+                                <li><a href="/Customer/Create">Thêm mới</a></li>
+                            </ul>
+                        </li>
+                    
+
+                    @* =============== KHO (CẢ ADMIN VÀ USER) =============== *@
+                    <li>
+                        <a href="#warehouseSubmenu" data-bs-toggle="collapse">
+                            <i class="fa fa-warehouse text-primary"></i> Quản lý hàng tồn kho
+                        </a>
+                        <ul class="collapse list-unstyled ps-4" id="warehouseSubmenu">
+                            @if (userType == "User")
+                            {
+                            <li><a href="/Warehouse/Import">Nhập hàng</a></li>
+                            }
+                            <li><a href="/Warehouse/Check">Kiểm kê</a></li>
+                            @if (userType == "Admin")
+                            {
+                                <li><a href="/Warehouse/Suppliers">Nhà cung cấp</a></li>
+                            }
+                            <li><a href="/Warehouse/ImportList">Danh sách phiếu nhập</a></li>                            
+                        </ul>
+                    </li>
+
+                    @* =============== BÁN HÀNG (CHỈ USER) =============== *@
+                    @if (userType == "User")
+                    {
+                        <li>
+                            <a href="#helpSubmenu" data-bs-toggle="collapse">
+                                <i class="fa fa-cart-plus text-info"></i> Bán hàng
+                            </a>
+                            <ul class="collapse list-unstyled ps-4" id="helpSubmenu">
+                                <li><a href="/Order/ProductGrid">Chọn sản phẩm</a></li>
+                                <li><a href="/Order/Cart">In hóa đơn</a></li>
+                            </ul>
+                        </li>
+                    }
+                    @* =============== Đăng xuất =============== *@
+                    <li>
+                    <a href="/LogInSignUp/Logout" class="text-purple fw-bold d-flex align-items-center px-3 py-2">
+                        <i class="fa fa-sign-out-alt me-2"></i> Đăng xuất
+                    </a>
+                    </li>
+                </ul>
+                
+            }
+            else
+            {
+                <div class="p-3 text-center text-muted">
+                    <i class="fa fa-lock"></i> Vui lòng đăng nhập để sử dụng hệ thống
+                </div>
+            }
+        </nav>
+
+        <!-- Nội dung chính -->
+        <div class="content flex-fill">
+            <div class="container-fluid py-4">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @* ====== ALERT / THÔNG BÁO ====== *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div id="alert-success" class="alert alert-success position-fixed top-0 end-0 m-3 shadow" style="z-index: 1050;">
+            <i class="fa fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div id="alert-error" class="alert alert-danger position-fixed top-0 end-0 m-3 shadow" style="z-index: 1050;">
+            <i class="fa fa-times-circle me-2"></i>@TempData["ErrorMessage"]
+        </div>
+    }
+    @if (TempData["AlertMessage"] != null)
+    {
+        <div class="alert alert-@TempData["AlertType"] alert-dismissible fade show" role="alert">
+            @TempData["AlertMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <script>
+        $(document).ready(function () {
+            // Ẩn alert sau 3 giây
+            setTimeout(function () {
+                $(".alert").fadeOut("slow");
+            }, 3000);
+
+            // Nút thu gọn sidebar
+            $('#toggleSidebar').click(function () {
+                $('#sidebar').toggleClass('collapsed');
+                $('.sidebar-popup').remove();
+            });
+
+            // Popup submenu khi thu gọn
+            $('#sidebar').on('mouseenter', '.has-submenu > a', function (e) {
+                const sidebar = $('#sidebar');
+                if (!sidebar.hasClass('collapsed')) return;
+
+                const $li = $(this).closest('.has-submenu');
+                const submenu = $li.find('ul').clone();
+                submenu.removeClass('collapse list-unstyled ps-4').addClass('sidebar-popup');
+
+                $('body').append(submenu);
+
+                const offset = $(this).offset();
+                submenu.css({
+                    top: offset.top,
+                    left: offset.left + sidebar.width()
+                }).fadeIn(150);
+            });
+
+            $('body').on('mouseleave', '.sidebar-popup', function () {
+                $(this).fadeOut(100, function () { $(this).remove(); });
+            });
+
+            $('#sidebar').on('mouseleave', '.has-submenu > a', function () {
+                setTimeout(() => {
+                    if (!$('.sidebar-popup:hover').length)
+                        $('.sidebar-popup').fadeOut(100, function () { $(this).remove(); });
+                }, 200);
+            });
+        });
+    </script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
